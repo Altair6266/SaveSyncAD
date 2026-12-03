@@ -1,8 +1,16 @@
 # Save SyncAD
 
 Fast save exchange between PS Vita consoles: **Ad-Hoc** (console to console,
-no router) as the main transport, **Dropbox** as the second one. Games can be
-marked for automatic sync at start-up.
+no router) as the main transport, **Dropbox** as the second one. Plus function to
+mark games for automatic sync at start-up.
+
+## Instruction
+1. Download and install `.vpk` file from release. For offline AD-Hoc transfer that's all.
+
+## Optional (for DropBox)
+2. Follow steps on the [configurator page](https://aEtair6266.github.io/SaveSyncAD/) to obtain the configuration file 
+3. Place the configurator file in the following folder of the console SD card: ux:/data/SaveSyncAD/dropbox.ini
+*Keep dropbox.ini in private, that's your login token.
 
 Source update **0.65** includes data-only Homebrew save profiles, an offline
 category catalog, a default DSVita exception, colored button hints and Dropbox
@@ -22,23 +30,6 @@ and [release notes](docs/CHANGES-0.65.md).
 
 Cross-account decryption is not implemented. Historical investigations and older
 milestones remain in `docs/`; the table above describes the current evidence.
-
-## GitHub builds and website
-
-Upload the extracted source folder's **contents**, including `.github/`, to the
-repository root. **Actions > Build VPK > Run workflow** builds the app directly
-with VitaSDK on Ubuntu, without Docker. Download the VPK from the run's artifacts.
-
-For the Dropbox HTML, select **Settings > Pages > Source: GitHub Actions**, then
-run **Actions > Publish Dropbox setup page**. Only the HTML is published.
-Full setup and limitations: [GitHub instructions](docs/GITHUB.md).
-
-## Optional: unpack Dropbox backups
-
-Save SyncAD uploads ZIP backups. To browse their files on a PC, you can set up
-Dropbox's **Unzip files** folder automation separately. Keep the original ZIPs
-for restoration and sync; edits to extracted copies are not synced back to Vita.
-See the [app instructions](app/README.md#optional-unzip-backups-in-dropbox).
 
 ## Requirements
 
