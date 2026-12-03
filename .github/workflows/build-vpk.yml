@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, master]
+    tags: ['v[0-9]*']
     paths:
       - 'app/**'
       - 'src/**'
@@ -79,3 +80,28 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+
+  release:
+    needs: build
+    if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency: release-${{ github.ref }}
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: SaveSyncAD-vpk-${{ github.run_number }}
+          path: dist
+
+      - name: Publish VPK for this tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          if gh release view "$GITHUB_REF_NAME" >/dev/null; then
+            gh release upload "$GITHUB_REF_NAME" dist/savesyncad.vpk --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/savesyncad.vpk --verify-tag --generate-notes
+          fi

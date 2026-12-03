@@ -29,8 +29,8 @@ Dropbox credentials or manually configured GitHub secrets.
    under **Artifacts**. Sign in to GitHub to download the artifact, then extract
    `savesyncad.vpk` from the downloaded artifact ZIP.
 
-Artifacts are retained for 14 days in this workflow. They are not GitHub Releases;
-the workflow does not create releases or commit generated binaries. A successful
+Artifacts are retained for 14 days in this workflow. For GitHub Releases, push a version tag such as `v0.65`.
+The tagged build creates a release or updates its savesyncad.vpk asset. A successful
 build still needs installation and testing on a Vita. The SDK channel can receive
 package updates, so this configuration does not promise identical binary hashes
 across runs. The workflow has not yet been executed in the user's repository.
