@@ -1,8 +1,16 @@
 # Save SyncAD
 
 Fast save exchange between PS Vita consoles: **Ad-Hoc** (console to console,
-no router) as the main transport, **Dropbox** as the second one. Games can be
-marked for automatic sync at start-up.
+no router) as the main transport, **Dropbox** as the second one. Plus function to
+mark games for automatic sync at start-up.
+
+## Instruction
+1. Download and install `.vpk` file from release. For offline AD-Hoc transfer that's all.
+
+## Optional (for DropBox)
+2. Follow steps on the [configurator page](https://aEtair6266.github.io/SaveSyncAD/) to obtain the configuration file 
+3. Place the configurator file in the following folder of the console SD card: ux:/data/SaveSyncAD/dropbox.ini
+*Keep dropbox.ini in private, that's your login token.
 
 Source update **0.65** includes data-only Homebrew save profiles, an offline
 category catalog, a default DSVita exception, colored button hints and Dropbox
