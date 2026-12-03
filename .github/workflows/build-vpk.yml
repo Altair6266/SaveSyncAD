@@ -24,7 +24,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      VITASDK: ${{ runner.temp }}/vitasdk
       VITASDK_CHANNEL: '2026.08'
       VDPM_NONINTERACTIVE: '1'
     steps:
@@ -40,6 +39,8 @@ jobs:
 
       - name: Install VitaSDK without Docker
         run: |
+          export VITASDK="$RUNNER_TEMP/vitasdk"
+          echo "VITASDK=$VITASDK" >> "$GITHUB_ENV"
           git clone --depth 1 https://github.com/vitasdk/vdpm.git "$RUNNER_TEMP/vdpm"
           bash "$RUNNER_TEMP/vdpm/bootstrap-vitasdk.sh"
           echo "$VITASDK/bin" >> "$GITHUB_PATH"
