@@ -29,6 +29,13 @@ if(EXISTS "${CURL_CONFIG}")
 endif()
 message(STATUS "curl libraries: ${CURL_LIBS_LINE}")
 separate_arguments(CURL_LIBS UNIX_COMMAND "${CURL_LIBS_LINE}")
+# curl-config may retain the SDK build machine's absolute archive path.
+# Let the Vita linker find libcurl in its active sysroot, preserving link order.
+list(FIND CURL_LIBS "/usr/local/vitasdk/arm-vita-eabi/lib/libcurl.a" _curl_archive_index)
+if(NOT _curl_archive_index EQUAL -1)
+  list(REMOVE_AT CURL_LIBS ${_curl_archive_index})
+  list(INSERT CURL_LIBS ${_curl_archive_index} "-lcurl")
+endif()
 
 # libcurl (sched_yield) and OpenSSL (pthread_*) need the pthread library; it must come AFTER them on the link line.
 file(GLOB _pthread_files "${VITASDK}/arm-vita-eabi/lib/libpthread*.a")
