@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Save SyncAD: Dropbox sign-in</title>
+<style>
+:root{--bg:#12161b;--panel:#1b2127;--line:#2d3640;--txt:#e8edf2;--mut:#8a97a4;--acc:#2b8cff;--ok:#3ddc84;--warn:#ffb020;--err:#ff6b6b}
+@media (prefers-color-scheme: light){:root{--bg:#f4f6f8;--panel:#fff;--line:#d5dbe1;--txt:#1b2127;--mut:#5b6773;--acc:#0b63d6;--ok:#13824a;--warn:#a86400;--err:#c02f2f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,"Segoe UI",Arial,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 16px 60px}h1{font-size:22px;margin:0 0 4px}p.sub{color:var(--mut);margin:0 0 20px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}
+.step h2{font-size:15px;margin:0 0 8px}.n{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;text-align:center;font-size:13px;line-height:22px;margin-right:8px}
+label{display:block;color:var(--mut);font-size:13px;margin:8px 0 4px}
+input,textarea{width:100%;padding:9px 10px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font:14px ui-monospace,Consolas,monospace}
+textarea{min-height:92px}
+button{padding:9px 16px;border:0;border-radius:7px;background:var(--acc);color:#fff;font-size:14px;cursor:pointer;margin:8px 8px 0 0}
+button.sec{background:transparent;color:var(--txt);border:1px solid var(--line)}button:disabled{opacity:.45;cursor:default}
+.msg{margin-top:10px;font-size:14px;white-space:pre-wrap}.ok{color:var(--ok)}.err{color:var(--err)}.warn{color:var(--warn)}
+small,.note{color:var(--mut);font-size:13px}code{font-family:ui-monospace,Consolas,monospace}
+.languages{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}.languages button{margin:0;padding:6px 12px;background:transparent;color:var(--mut);border:1px solid var(--line)}.languages button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+</style>
+</head>
+<body>
+<main>
+<h1 data-i18n="title">Save SyncAD: Dropbox sign-in</h1>
+<div class="languages" role="group" aria-label="Language">
+<button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+<button type="button" data-lang="ru" lang="ru" aria-label="Русский" aria-pressed="false">RU</button>
+<button type="button" data-lang="ua" lang="uk" aria-label="Українська" aria-pressed="false">UA</button>
+<button type="button" data-lang="jp" lang="ja" aria-label="日本語" aria-pressed="false">JP</button>
+</div>
+<p class="sub" data-i18n="intro">Connect Dropbox once, then copy the access file to your Vita. Sign-in runs in your browser; requests are sent only to Dropbox.</p>
+
+<div class="step"><h2><span class="n">0</span><span data-i18n="permissions_title">What Save SyncAD can access</span></h2>
+<div class="note"><span data-i18n="permissions_intro">With your permission, the app can:</span>
+<ul>
+<li data-i18n="permission_account">Read your account name and email to show which Dropbox is connected.</li>
+<li data-i18n="permission_list">List files and folders in the app folder.</li>
+<li data-i18n="permission_transfer">Download and upload save backups.</li>
+<li data-i18n="permission_edit">Update and delete backups.</li>
+</ul>
+<span data-i18n="permissions_scope">File access is limited to the app's dedicated Dropbox folder. Other files in your Dropbox are not accessible.</span>
+<span data-i18n="permissions_revoke">You can revoke access in Dropbox's connected apps settings.</span></div></div>
+
+<div class="step"><h2><span class="n">1</span><span data-i18n="open_title">Open Dropbox and allow access</span></h2>
+<button id="open" data-i18n="open_button">Open Dropbox</button>
+<div class="note" data-i18n="open_hint">On the Dropbox page, continue and allow access. Copy the authorization code Dropbox gives you.</div>
+<div id="m1" class="msg"></div></div>
+
+<div class="step"><h2><span class="n">2</span><span data-i18n="code_title">Paste the code</span></h2>
+<label for="code" data-i18n="code_label">Code from Dropbox</label><input id="code" spellcheck="false" autocomplete="off" placeholder="Paste it here">
+<button id="go" disabled data-i18n="go_button">Get access file</button>
+<div class="note" data-i18n="code_hint">The code is single-use and expires after a few minutes. If it expires, go back to step 1.</div>
+<div id="m2" class="msg"></div></div>
+
+<div class="step" id="out" style="display:none"><h2><span class="n">3</span><span data-i18n="file_title">File for your Vita</span></h2>
+<textarea id="ini" readonly></textarea>
+<button id="dl" data-i18n="download_button">Download dropbox.ini</button><button id="cp" class="sec" data-i18n="copy_button">Copy text</button>
+<div class="note" style="margin-top:10px"><span data-i18n="file_hint">Copy the file to your Vita using VitaShell (USB or FTP):</span> <code>ux0:data/SaveSyncAD/dropbox.ini</code>.
+<b data-i18n="file_private">Keep this file private.</b> <span data-i18n="file_warning">It allows access to the app folder in your Dropbox. Revoke access in Dropbox's connected apps settings.</span></div>
+<div id="m3" class="msg"></div></div>
+</main>
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)};
+// Public OAuth client identifier, shared by all users of Save SyncAD.
+var APP_KEY="utg52ylj48j3176";
+var verifier=null;
+var language="en",messageState={},tokenBusy=false;
+var LANG_INDEX={en:0,ru:1,ua:2,jp:3};
+var STRINGS={
+title:["Save SyncAD: Dropbox sign-in","Save SyncAD: вход в Dropbox","Save SyncAD: вхід у Dropbox","Save SyncAD：Dropbox にログイン"],
+language_label:["Language","Язык","Мова","言語"],
+intro:["Connect Dropbox once, then copy the access file to your Vita. Sign-in runs in your browser; requests are sent only to Dropbox.","Один раз подключаем Dropbox и переносим файл доступа на Vita. Вход выполняется в вашем браузере; запросы отправляются только в Dropbox.","Підключіть Dropbox один раз і перенесіть файл доступу на Vita. Вхід виконується у вашому браузері; запити надсилаються лише до Dropbox.","一度 Dropbox に接続し、アクセス用ファイルを Vita にコピーします。ログイン処理はブラウザー内で行われ、リクエストは Dropbox にのみ送信されます。"],
+permissions_title:["What Save SyncAD can access","Какой доступ получает Save SyncAD","Який доступ отримує Save SyncAD","Save SyncAD がアクセスする情報"],
+permissions_intro:["With your permission, the app can:","После вашего разрешения приложение сможет:","З вашого дозволу застосунок зможе:","許可すると、アプリは次の操作を行えます。"],
+permission_account:["Read your account name and email to show which Dropbox is connected.","Узнать имя и email аккаунта, чтобы показать, какой Dropbox подключён.","Дізнатися ім’я та email облікового запису, щоб показати, який Dropbox підключено.","接続したアカウントを確認するため、名前とメールアドレスを取得します。"],
+permission_list:["List files and folders in the app folder.","Просматривать список файлов и папок приложения.","Переглядати список файлів і папок застосунку.","アプリ専用フォルダー内のファイルとフォルダーの一覧を表示します。"],
+permission_transfer:["Download and upload save backups.","Скачивать и загружать резервные копии сохранений.","Завантажувати резервні копії збережень із Dropbox і надсилати їх у Dropbox.","セーブデータのバックアップをダウンロード・アップロードします。"],
+permission_edit:["Update and delete backups.","Обновлять и удалять резервные копии.","Оновлювати та видаляти резервні копії.","バックアップを更新・削除します。"],
+permissions_scope:["File access is limited to the app's dedicated Dropbox folder. Other files in your Dropbox are not accessible.","Доступ к файлам ограничен выделенной папкой приложения в Dropbox. Остальные файлы вашего Dropbox недоступны.","Доступ до файлів обмежено окремою папкою застосунку в Dropbox. Інші файли вашого Dropbox недоступні.","ファイルへのアクセスは Dropbox のアプリ専用フォルダー内に限られます。それ以外のファイルにはアクセスできません。"],
+permissions_revoke:["You can revoke access in Dropbox's connected apps settings.","Доступ можно отозвать в настройках подключённых приложений Dropbox.","Ви можете відкликати доступ у налаштуваннях підключених застосунків Dropbox.","Dropbox の連携アプリ設定でアクセス許可を取り消せます。"],
+open_title:["Open Dropbox and allow access","Открыть Dropbox и разрешить доступ","Відкрити Dropbox і дозволити доступ","Dropbox を開いてアクセスを許可"],
+open_button:["Open Dropbox","Открыть Dropbox","Відкрити Dropbox","Dropbox を開く"],
+open_hint:["On the Dropbox page, continue and allow access. Copy the authorization code Dropbox gives you.","На странице Dropbox нажмите «Продолжить» и «Разрешить». Скопируйте код, который покажет Dropbox.","На сторінці Dropbox продовжте вхід і дозвольте доступ. Скопіюйте код, який покаже Dropbox.","Dropbox の画面でログインを進め、アクセスを許可してください。表示された認証コードをコピーします。"],
+code_title:["Paste the code","Вставить код","Вставити код","コードを貼り付け"],
+code_label:["Code from Dropbox","Код из Dropbox","Код із Dropbox","Dropbox の認証コード"],
+placeholder:["Paste it here","Вставьте сюда","Вставте сюди","ここに貼り付け"],
+go_button:["Get access file","Получить файл доступа","Отримати файл доступу","アクセス用ファイルを取得"],
+code_hint:["The code is single-use and expires after a few minutes. If it expires, go back to step 1.","Код одноразовый и живёт несколько минут. Если он истёк, вернитесь к шагу 1.","Код одноразовий і діє кілька хвилин. Якщо термін дії минув, поверніться до кроку 1.","コードは一度だけ使用でき、有効期間は数分です。期限が切れた場合は手順 1 に戻ってください。"],
+file_title:["File for your Vita","Файл для консоли","Файл для консолі","Vita にコピーするファイル"],
+download_button:["Download dropbox.ini","Скачать dropbox.ini","Завантажити dropbox.ini","dropbox.ini をダウンロード"],
+copy_button:["Copy text","Копировать текст","Копіювати текст","テキストをコピー"],
+file_hint:["Copy the file to your Vita using VitaShell (USB or FTP):","Перенесите файл на Vita через VitaShell (USB или FTP):","Перенесіть файл на Vita через VitaShell (USB або FTP):","VitaShell（USB または FTP）で、Vita の次の場所にファイルをコピーしてください："],
+file_private:["Keep this file private.","Никому не показывайте этот файл.","Нікому не показуйте цей файл.","このファイルを他人に渡さないでください。"],
+file_warning:["It allows access to the app folder in your Dropbox. Revoke access in Dropbox's connected apps settings.","С ним можно читать и менять папку приложения в вашем Dropbox. Отозвать доступ можно в настройках подключённых приложений Dropbox.","Він дозволяє читати й змінювати папку застосунку у вашому Dropbox. Відкликати доступ можна в налаштуваннях підключених застосунків Dropbox.","このファイルで Dropbox のアプリ専用フォルダーにアクセスできます。連携アプリ設定でアクセス許可を取り消せます。"],
+open_success:["Dropbox opened in a new tab. Return here with the code.","Dropbox открыт в новой вкладке. Вернитесь сюда с кодом.","Dropbox відкрито в новій вкладці. Поверніться сюди з кодом.","別のタブで Dropbox を開きました。コードを取得したら、このタブに戻ってください。"],
+popup_blocked:["Allow pop-ups for this page, then try again.","Разрешите всплывающие окна для этой страницы и повторите попытку.","Дозвольте спливні вікна для цієї сторінки та спробуйте ще раз.","このページのポップアップを許可して、もう一度お試しください。"],
+secure_error:["Could not prepare secure sign-in: {error}","Не удалось подготовить защищённый вход: {error}","Не вдалося підготувати захищений вхід: {error}","安全なログインを準備できませんでした：{error}"],
+start_required:["Start with step 1 in this tab.","Начните с шага 1 в этой вкладке.","Почніть із кроку 1 у цій вкладці.","このタブで手順 1 から始めてください。"],
+paste_required:["Paste the code from Dropbox.","Вставьте код из Dropbox.","Вставте код із Dropbox.","Dropbox の認証コードを貼り付けてください。"],
+requesting:["Requesting access…","Запрашиваю доступ…","Запитую доступ…","アクセスを要求しています…"],
+server_error:["Dropbox returned an error:\n{error}\n\nThe code may have expired or already been used. Return to step 1 to get a new code.","Dropbox ответил ошибкой:\n{error}\n\nКод мог истечь или уже использован. Вернитесь к шагу 1 и получите новый код.","Dropbox повернув помилку:\n{error}\n\nТермін дії коду міг минути або код уже використано. Поверніться до кроку 1 й отримайте новий код.","Dropbox からエラーが返されました：\n{error}\n\nコードの期限が切れているか、すでに使用されている可能性があります。手順 1 に戻って新しいコードを取得してください。"],
+success:["Access file is ready.","Файл доступа готов.","Файл доступу готовий.","アクセス用ファイルを作成しました。"],
+connected:["Connected: {name}{email}\nPermissions: {scope}","Подключено: {name}{email}\nПрава: {scope}","Підключено: {name}{email}\nДозволи: {scope}","接続先：{name}{email}\nアクセス権：{scope}"],
+account_warning:["Access file is ready, but the account check failed.\nPermissions: {scope}","Файл доступа готов, но проверка аккаунта не прошла.\nПрава: {scope}","Файл доступу готовий, але перевірка облікового запису не вдалася.\nДозволи: {scope}","アクセス用ファイルは作成できましたが、アカウントを確認できませんでした。\nアクセス権：{scope}"],
+account_failed:["Access file is ready. The account check could not complete ({error}); the file may still work.","Файл доступа готов. Проверка аккаунта не удалась ({error}); файл всё равно может работать.","Файл доступу готовий. Перевірку облікового запису не вдалося завершити ({error}); файл усе одно може працювати.","アクセス用ファイルを作成しました。アカウントを確認できませんでした（{error}）が、ファイルは使用できる可能性があります。"],
+network_error:["Could not connect to Dropbox: {error}","Нет связи с Dropbox: {error}","Немає зв’язку з Dropbox: {error}","Dropbox に接続できません：{error}"],
+copied:["Copied.","Скопировано.","Скопійовано.","コピーしました。"],
+copy_failed:["Select the text above and copy it manually.","Выделите текст выше и скопируйте его вручную.","Виділіть текст вище та скопіюйте його вручну.","上のテキストを選択して、手動でコピーしてください。"]
+};
+function tr(key,values){
+  var value=STRINGS[key][LANG_INDEX[language]];
+  return value.replace(/\{(\w+)\}/g,function(_,name){return values&&Object.prototype.hasOwnProperty.call(values,name)?String(values[name]):"";});
+}
+function renderMessage(id){var m=messageState[id],e=$(id);e.textContent=tr(m.key,m.values);e.className="msg "+m.cls;}
+function setLanguage(code){
+  if(!Object.prototype.hasOwnProperty.call(LANG_INDEX,code))return;
+  language=code;document.documentElement.lang={en:"en",ru:"ru",ua:"uk",jp:"ja"}[code];document.title=tr("title");
+  var labels=document.querySelectorAll("[data-i18n]"),buttons=document.querySelectorAll("[data-lang]");
+  for(var i=0;i<labels.length;i++)labels[i].textContent=tr(labels[i].getAttribute("data-i18n"));
+  for(var j=0;j<buttons.length;j++)buttons[j].setAttribute("aria-pressed",buttons[j].getAttribute("data-lang")===code?"true":"false");
+  $("code").placeholder=tr("placeholder");document.querySelector(".languages").setAttribute("aria-label",tr("language_label"));
+  for(var id in messageState)if(Object.prototype.hasOwnProperty.call(messageState,id))renderMessage(id);
+}
+function setBusy(busy){tokenBusy=busy;$("open").disabled=busy;$("go").disabled=busy||!verifier;}
+
+// ---- compact SHA-256 (used when WebCrypto is not available, e.g. some file:// contexts) ----
+function sha256(bytes){
+  var K=[],H=[1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225],i,j;
+  var p=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113,127,131,137,139,149,151,157,163,167,173,179,181,191,193,197,199,211,223,227,229,233,239,241,251,257,263,269,271,277,281,283,293,307,311];
+  for(i=0;i<64;i++)K[i]=(Math.pow(p[i],1/3)%1*4294967296)|0;
+  var l=bytes.length,n=((l+9+63)>>6)<<6,m=new Uint8Array(n);m.set(bytes);m[l]=128;
+  var bl=l*8;m[n-4]=bl>>>24;m[n-3]=bl>>>16;m[n-2]=bl>>>8;m[n-1]=bl;
+  var w=new Array(64);
+  for(var o=0;o<n;o+=64){
+    for(i=0;i<16;i++)w[i]=(m[o+4*i]<<24)|(m[o+4*i+1]<<16)|(m[o+4*i+2]<<8)|m[o+4*i+3];
+    for(i=16;i<64;i++){var a=w[i-15],b=w[i-2];
+      w[i]=(w[i-16]+(((a>>>7)|(a<<25))^((a>>>18)|(a<<14))^(a>>>3))+w[i-7]+(((b>>>17)|(b<<15))^((b>>>19)|(b<<13))^(b>>>10)))|0;}
+    var h=H.slice(0);
+    for(i=0;i<64;i++){
+      var e=h[4],t1=(h[7]+(((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7)))+((e&h[5])^(~e&h[6]))+K[i]+w[i])|0;
+      var aa=h[0],t2=((((aa>>>2)|(aa<<30))^((aa>>>13)|(aa<<19))^((aa>>>22)|(aa<<10)))+((aa&h[1])^(aa&h[2])^(h[1]&h[2])))|0;
+      h=[(t1+t2)|0,h[0],h[1],h[2],(h[3]+t1)|0,h[4],h[5],h[6]];
+    }
+    for(j=0;j<8;j++)H[j]=(H[j]+h[j])|0;
+  }
+  var out=new Uint8Array(32);
+  for(j=0;j<8;j++){out[4*j]=H[j]>>>24;out[4*j+1]=H[j]>>>16;out[4*j+2]=H[j]>>>8;out[4*j+3]=H[j];}
+  return out;
+}
+function b64url(u8){var s="";for(var i=0;i<u8.length;i++)s+=String.fromCharCode(u8[i]);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+function digest(str){
+  var bytes=new TextEncoder().encode(str);
+  if(window.crypto&&crypto.subtle){return crypto.subtle.digest("SHA-256",bytes).then(function(d){return new Uint8Array(d)});}
+  return Promise.resolve(sha256(bytes));
+}
+function randomVerifier(){
+  var chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~",a=new Uint8Array(64),s="";
+  crypto.getRandomValues(a);for(var i=0;i<a.length;i++)s+=chars.charAt(a[i]%chars.length);return s;
+}
+function say(id,key,values,cls){messageState[id]={key:key,values:values||{},cls:cls||""};renderMessage(id);}
+
+// ---- step 1 ----
+$("open").onclick=function(){
+  if(tokenBusy)return;
+  // Open synchronously from the click so mobile browsers do not block the tab.
+  var authWindow=window.open("about:blank","_blank");
+  if(!authWindow){say("m1","popup_blocked",{},"err");return;}
+  var key=APP_KEY;
+  $("open").disabled=true;
+  var pending;
+  try{
+    authWindow.opener=null;
+    verifier=randomVerifier();
+    try{sessionStorage.setItem("ssad_verifier",verifier);}catch(e){}
+    pending=digest(verifier);
+  }catch(e){authWindow.close();$("open").disabled=false;say("m1","secure_error",{error:String(e)},"err");return;}
+  return pending.then(function(d){
+    var url="https://www.dropbox.com/oauth2/authorize?client_id="+encodeURIComponent(key)+
+      "&response_type=code&code_challenge="+b64url(d)+"&code_challenge_method=S256&token_access_type=offline";
+    authWindow.location.replace(url);
+    say("m1","open_success",{},"ok");
+    $("open").disabled=false;
+    $("go").disabled=false;
+  }).catch(function(e){
+    authWindow.close();$("open").disabled=false;say("m1","secure_error",{error:String(e)},"err");
+  });
+};
+
+// ---- step 2 ----
+$("go").onclick=function(){
+  if(tokenBusy)return;
+  var key=APP_KEY,code=$("code").value.trim();
+  if(!verifier){try{verifier=sessionStorage.getItem("ssad_verifier");}catch(e){}}
+  if(!verifier){say("m2","start_required",{},"err");return;}
+  if(!code){say("m2","paste_required",{},"err");return;}
+  say("m2","requesting");setBusy(true);
+  var body="code="+encodeURIComponent(code)+"&grant_type=authorization_code&code_verifier="+encodeURIComponent(verifier)+"&client_id="+encodeURIComponent(key);
+  return fetch("https://api.dropboxapi.com/oauth2/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body})
+  .then(function(r){return r.text().then(function(t){return{ok:r.ok,t:t};});})
+  .then(function(r){
+    var j;try{j=JSON.parse(r.t);}catch(e){j=null;}
+    if(!r.ok||!j||!j.refresh_token){
+      say("m2","server_error",{error:r.t},"err");return;
+    }
+    say("m2","success",{},"ok");
+    $("ini").value="# Save SyncAD: Dropbox sign-in. Keep this file private.\napp_key="+key+"\nrefresh_token="+j.refresh_token+"\n";
+    $("out").style.display="block";
+    // check that the key works and show whose Dropbox it is
+    return fetch("https://api.dropboxapi.com/2/users/get_current_account",{method:"POST",headers:{"Authorization":"Bearer "+j.access_token}})
+    .then(function(r){return r.json();})
+    .then(function(a){
+      if(a&&a.name){say("m3","connected",{name:a.name.display_name,email:a.email?" ("+a.email+")":"",scope:j.scope||"?"},"ok");}
+      else say("m3","account_warning",{scope:j.scope||"?"},"warn");
+    }).catch(function(e){say("m3","account_failed",{error:String(e)},"warn");});
+  }).catch(function(e){say("m2","network_error",{error:String(e)},"err");})
+  .then(function(){setBusy(false);});
+};
+
+$("dl").onclick=function(){
+  var b=new Blob([$("ini").value],{type:"text/plain"}),a=document.createElement("a");
+  var url=URL.createObjectURL(b);
+  a.href=url;a.download="dropbox.ini";document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url);},1000);
+};
+$("cp").onclick=function(){$("ini").select();try{if(document.execCommand("copy"))say("m3","copied",{},"ok");else say("m3","copy_failed",{},"warn");}catch(e){say("m3","copy_failed",{},"warn");}};
+var languageButtons=document.querySelectorAll("[data-lang]");
+for(var li=0;li<languageButtons.length;li++)languageButtons[li].onclick=function(){setLanguage(this.getAttribute("data-lang"));};
+setLanguage("en");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# Generated build directories and CMake state
+**/build/
+**/build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+.vs/
+_site/
+
+# Compiler, linker and Vita packaging output
+*.o
+*.obj
+*.pdb
+*.ilk
+*.exe
+*.elf
+*.velf
+*.self
+*.vpk
+eboot.bin
+
+# Private Dropbox credentials and runtime logs
+dropbox.ini
+dropbox.ini.*
+*.log
+*.log.*
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+desktop.ini
