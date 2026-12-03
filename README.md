@@ -8,7 +8,7 @@ mark games for automatic sync at start-up.
 1. Download and install `.vpk` file from release. For offline AD-Hoc transfer that's all.
 
 ## Optional (for DropBox)
-2. Follow steps on the [configurator page](https://aEtair6266.github.io/SaveSyncAD/) to obtain the configuration file 
+2. Follow steps on the [configurator page](https://altair6266.github.io/SaveSyncAD/) to obtain the configuration file 
 3. Place the configurator file in the following folder of the console SD card: ux:/data/SaveSyncAD/dropbox.ini
 *Keep dropbox.ini in private, that's your login token.
 
