@@ -5,7 +5,7 @@ no router) as the main transport, **Dropbox** as the second one. Plus function t
 mark games for automatic sync at start-up.
 
 >[!NOTE]
-Created with AI-assisted. Tested on pair of two physical PS Vita's.
+Developed with AI assistance and tested on two PS Vita consoles.
 
 ## Instruction
 1. Download and install `.vpk` file from release. For offline AD-Hoc transfer that's all.
