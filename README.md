@@ -23,23 +23,6 @@ and [release notes](docs/CHANGES-0.65.md).
 Cross-account decryption is not implemented. Historical investigations and older
 milestones remain in `docs/`; the table above describes the current evidence.
 
-## GitHub builds and website
-
-Upload the extracted source folder's **contents**, including `.github/`, to the
-repository root. **Actions > Build VPK > Run workflow** builds the app directly
-with VitaSDK on Ubuntu, without Docker. Download the VPK from the run's artifacts.
-
-For the Dropbox HTML, select **Settings > Pages > Source: GitHub Actions**, then
-run **Actions > Publish Dropbox setup page**. Only the HTML is published.
-Full setup and limitations: [GitHub instructions](docs/GITHUB.md).
-
-## Optional: unpack Dropbox backups
-
-Save SyncAD uploads ZIP backups. To browse their files on a PC, you can set up
-Dropbox's **Unzip files** folder automation separately. Keep the original ZIPs
-for restoration and sync; edits to extracted copies are not synced back to Vita.
-See the [app instructions](app/README.md#optional-unzip-backups-in-dropbox).
-
 ## Requirements
 
 - PS Vita with a jailbreak (HENkaku), "Enable unsafe homebrew" ON: the app
