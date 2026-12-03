@@ -145,8 +145,4 @@ At start, after the saves are listed, the app connects in the background (thread
 Select > "Reconnect Dropbox" tries again (it also reports the reason). Dropbox needs the ordinary Wi-Fi: while an
 Ad-Hoc session is on, it waits. After an Ad-Hoc session it may stay offline until you press Reconnect (whether the
 console rejoins the router by itself inside the app is not verified).
-
-## Next steps
-1. Try the cloud list, upload, download and delete in the app (app/README.md).
-2. Keep one TLS connection for several calls (every call currently opens a new one: 0.7 - 1.7 s each).
 3. Auto-sync of the marked games using the sync decision logic (core/syncstate).
