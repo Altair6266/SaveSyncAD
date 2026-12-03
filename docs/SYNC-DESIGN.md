@@ -42,7 +42,7 @@ Russian Dropbox). With the Dropbox app registered as "VitaSyncAD":
 Keep the last N backups per game (configurable). Listing the folder gives
 the "choose a backup to download" screen.
 
-## Authentication (as 3DSync does it)
+## Authentication
 
 User registers a Dropbox app (App folder), runs a small local configurator
 page once (OAuth with PKCE, no server needed), and puts the resulting
